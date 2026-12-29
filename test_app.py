@@ -26,17 +26,18 @@ capabilities = {
 def test_homepage_has_Playwright_in_title_and_get_started_link_linking_to_the_intro_page(playwright):
     playwrightVersion = str(subprocess.getoutput('playwright --version')).strip().split(" ")[1]
     capabilities['LT:Options']['playwrightVersion'] = playwrightVersion
+    capabilities['LT:Options']['playwrightClientVersion'] = playwrightVersion
     lt_cdp_url = 'wss://cdp.lambdatest.com/playwright?capabilities=' + urllib.parse.quote(json.dumps(capabilities))
     browser = playwright.chromium.connect(lt_cdp_url)
     page = browser.new_page()
     try:
         page.set_viewport_size({"width": 1600, "height": 1200})
         page.goto("https://playwright.dev/")
-        expect(page).to_have_title(re.compile("Playwright"))
+        assert "Playwright" in page.title()
         get_started = page.locator("text=Get Started")
         expect(get_started).to_have_attribute("href", "/docs/intro")
         get_started.click()
-        expect(page).to_have_url(re.compile(".*intro"))
+        page.wait_for_url(re.compile(".*intro"))
         sleep(2)
         #Lambdatest sample app test
         page.goto('https://www.testmuai.com/selenium-playground/todo-app/')
