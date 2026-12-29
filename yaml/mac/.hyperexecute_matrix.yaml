@@ -7,16 +7,16 @@ matrix:
   os: [mac]
   files: ["test_app.py"]
 runson: ${matrix.os}
+runtime:
+  - language: python
+    version: "3.11"
+
 pre:
   - pip3 install -r requirement.txt --cache-dir CacheDir
-  - npx playwright install
-  - pip3 install pytest==7.2.1
-cacheKey: '{{ checksum "requirement.txt" }}'
+  - python3 -m playwright install
+cacheKey: 'mac-{{ checksum "requirement.txt" }}'
 cacheDirectories:
   - CacheDir
 testSuites:
   - python3 -m pytest $files
-post:
-  - cat yaml/win/.hyperexecute_matrix.yaml
-
 jobLabel: [playwright-pytest, mac, matrix]
