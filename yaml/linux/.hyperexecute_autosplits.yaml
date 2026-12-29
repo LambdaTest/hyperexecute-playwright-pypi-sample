@@ -10,9 +10,13 @@ maxRetries: 1
 concurrency: 1
 env:
   TARGET_OS: "LINUX"
-cacheKey: '{{ checksum "requirement.txt" }}'
+cacheKey: 'linux-{{ checksum "requirement.txt" }}'
 cacheDirectories:
   - CacheDir
+runtime:
+  - language: python
+    version: "3.11"
+
 pre:
   - pip install -r requirement.txt --cache-dir CacheDir
   - playwright install
@@ -21,7 +25,4 @@ testDiscovery:
   mode: remote
   command: grep -lr 'def' *.py
 testRunnerCommand: pytest $test
-post:
-  - cat yaml/win/.hyperexecute_autosplits.yaml
-
 jobLabel: [playwright-pytest, linux, autosplit]
