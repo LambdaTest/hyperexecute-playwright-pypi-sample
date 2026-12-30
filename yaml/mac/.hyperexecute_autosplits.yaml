@@ -10,25 +10,22 @@ maxRetries: 1
 concurrency: 1
 env:
   TARGET_OS: "MacOS Catalina"
-cacheKey: '{{ checksum "requirement.txt" }}'
+cacheKey: 'mac-{{ checksum "requirement.txt" }}'
 cacheDirectories:
   - CacheDir
+runtime:
+  - language: python
+    version: "3.11"
+
 pre:
   - pip3 install -r requirement.txt --cache-dir CacheDir
-  - npx playwright install
-  - pip3 install pytest==7.2.1
+  - python3 -m playwright install
+  - npm install playwright@1.48.0 --save-exact
 
 testDiscovery:
   type: raw
   mode: remote
   command: grep -lr 'def' *.py
 testRunnerCommand: python3 -m pytest $test
-
-post:
-  - cat yaml/win/.hyperexecute_autosplits.yaml
-
-runtime:
-  language: python
-  version: "3.7"
 
 jobLabel: [playwright-pytest, mac, autosplit]
